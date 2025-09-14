@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Create Post - Simple Blog{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 800px; margin: 0 auto;">
+    <h2 style="margin-bottom: 30px; color: #667eea;">Create New Blog Post</h2>
+    
+    <form method="POST" enctype="multipart/form-data">
+        <div class="form-group">
+            <label for="title">Blog Title:</label>
+            <input type="text" id="title" name="title" required placeholder="Enter your blog title">
+        </div>
+        
+        <div class="form-group">
+            <label for="category">Category:</label>
+            <select id="category" name="category" onchange="toggleNewCategory()">
+                <option value="">Select a category (optional)</option>
+                {% for category in categories %}
+                    <option value="{{ category.name }}">{{ category.name }}</option>
+                {% endfor %}
+                <option value="new">+ Create New Category</option>
+            </select>
+        </div>
+        
+        <div class="form-group" id="new-category-group" style="display: none;">
+            <label for="new_category">New Category Name:</label>
+            <input type="text" id="new_category" name="new_category" placeholder="Enter new category name">
+        </div>
+        
+        <div class="form-group">
+            <label for="image">Blog Image (optional):</label>
+            <input type="file" id="image" name="image" accept="image/*">
+        </div>
+        
+        <div class="form-group">
+            <label for="content">Blog Content:</label>
+            <textarea id="content" name="content" required placeholder="Write your blog content here..." style="height: 200px;"></textarea>
+        </div>
+        
+        <div style="display: flex; gap: 15px;">
+            <button type="submit" class="btn">Publish Post</button>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<script>
+function toggleNewCategory() {
+    const categorySelect = document.getElementById('category');
+    const newCategoryGroup = document.getElementById('new-category-group');
+    const newCategoryInput = document.getElementById('new_category');
+    
+    if (categorySelect.value === 'new') {
+        newCategoryGroup.style.display = 'block';
+        newCategoryInput.required = true;
+    } else {
+        newCategoryGroup.style.display = 'none';
+        newCategoryInput.required = false;
+        newCategoryInput.value = '';
+    }
+}
+</script>
+{% endblock %}

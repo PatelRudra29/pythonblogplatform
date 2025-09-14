@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Simple Blog{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+        <h1>Welcome, {{ current_user.username }}!</h1>
+        <a href="{{ url_for('create_blog') }}" class="btn">Create New Post</a>
+    </div>
+    
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2>Your Blog Posts</h2>
+        <div class="form-group" style="margin: 0; min-width: 200px;">
+            <select id="category-filter" onchange="filterByCategory()" style="padding: 8px; border-radius: 5px; border: 1px solid #ddd;">
+                <option value="">All Categories</option>
+                {% for category in categories %}
+                    <option value="{{ category.id }}" {% if selected_category and selected_category|int == category.id %}selected{% endif %}>
+                        {{ category.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+    
+    {% if blogs %}
+        <div class="blog-grid">
+            {% for blog in blogs %}
+                <div class="blog-card" onclick="window.location.href='{{ url_for('view_blog', blog_id=blog.id) }}'" style="cursor: pointer;">
+                    {% if blog.image_filename %}
+                        <img src="{{ url_for('static', filename='uploads/' + blog.image_filename) }}" 
+                             alt="{{ blog.title }}" class="blog-image">
+                    {% endif %}
+                    <div class="blog-content">
+                        <div class="blog-title">{{ blog.title }}</div>
+                        {% if blog.category %}
+                            <div style="color: #667eea; font-size: 12px; margin-bottom: 8px; font-weight: 500;">
+                                📁 {{ blog.category.name }}
+                            </div>
+                        {% endif %}
+                        <div class="blog-text">{{ blog.content[:150] }}{% if blog.content|length > 150 %}...{% endif %}</div>
+                        <div class="blog-date">{{ blog.created_at.strftime('%B %d, %Y') }}</div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div style="text-align: center; padding: 50px; color: #666;">
+            <h3>No blog posts yet</h3>
+            <p>Create your first blog post to get started!</p>
+            <a href="{{ url_for('create_blog') }}" class="btn" style="margin-top: 20px;">Create Your First Post</a>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+function filterByCategory() {
+    const categorySelect = document.getElementById('category-filter');
+    const categoryId = categorySelect.value;
+    
+    if (categoryId) {
+        window.location.href = '{{ url_for("dashboard") }}?category=' + categoryId;
+    } else {
+        window.location.href = '{{ url_for("dashboard") }}';
+    }
+}
+</script>
+{% endblock %}
